@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Rialo Game</title>
+  <style>
+    body { background-color: #121212; color: white; text-align: center; font-family: sans-serif; }
+    canvas { background: #222; display: none; margin: 20px auto; border: 2px solid white; }
+    #score { font-size: 20px; margin-top: 10px; }
+    #startBtn { padding: 10px 20px; font-size: 18px; margin-top: 50px; }
+  </style>
+</head>
+<body>
+
+  <h1>Welcome to Rialo Game</h1>
+  <button id="startBtn">Start Game</button>
+  <div id="score">Score: 0</div>
+  <canvas id="gameCanvas" width="600" height="400"></canvas>
+
+  <script>
+    const startBtn = document.getElementById('startBtn');
+    const scoreDisplay = document.getElementById('score');
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let gameStarted = false;
+    let score = 0;
+
+    const player = { x: 50, y: 200, w: 30, h: 30, speed: 3 };
+    let coin = { x: 300, y: 200, w: 20, h: 20 };
+    let keys = {};
+
+    // Listen for keyboard keys
+    document.addEventListener('keydown', e => keys[e.key] = true);
+    document.addEventListener('keyup', e => keys[e.key] = false);
+
+    function update() {
+      if (!gameStarted) return;
+
+      if (keys['ArrowUp']) player.y -= player.speed;
+      if (keys['ArrowDown']) player.y += player.speed;
+      if (keys['ArrowLeft']) player.x -= player.speed;
+      if (keys['ArrowRight']) player.x += player.speed;
+
+      // Boundaries
+      player.x = Math.max(0, Math.min(canvas.width - player.w, player.x));
+      player.y = Math.max(0, Math.min(canvas.height - player.h, player.y));
+
+      // Collision with coin
+      if (
+        player.x < coin.x + coin.w &&
+        player.x + player.w > coin.x &&
+        player.y < coin.y + coin.h &&
+        player.y + player.h > coin.y
+      ) {
+        score += 1;
+        scoreDisplay.textContent = "Score: " + score;
+        coin.x = Math.random() * (canvas.width - coin.w);
+        coin.y = Math.random() * (canvas.height - coin.h);
+      }
+    }
+
+    function draw() {
+      if (!gameStarted) return;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      // Draw player
+      ctx.fillStyle = 'cyan';
+      ctx.fillRect(player.x, player.y, player.w, player.h);
+
+      // Draw coin
+      ctx.fillStyle = 'yellow';
+      ctx.fillRect(coin.x, coin.y, coin.w, coin.h);
+    }
+
+    function gameLoop() {
+      update();
+      draw();
+      requestAnimationFrame(gameLoop);
+    }
+
+    // Start game on button click
+    startBtn.addEventListener('click', () => {
+      gameStarted = true;
+      canvas.style.display = 'block';
+      startBtn.style.display = 'none';
+      scoreDisplay.textContent = "Score: 0";
+      score = 0;
+      player.x = 50;
+      player.y = 200;
+      gameLoop();
+    });
+  </script>
+
+</body>
+</html>
